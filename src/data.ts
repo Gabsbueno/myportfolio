@@ -17,6 +17,9 @@ export const techs: Tech[] = [
   { name: "GitLab", icon: d("gitlab") }, { name: "Linux", icon: d("linux") }, { name: "Figma", icon: d("figma") },
   { name: "Oracle ERP", icon: d("oracle") }, { name: "WordPress", icon: d("wordpress") }, { name: "IA" },
 ];
+export const di = [0, 1, 3, 4, 5, 6];
+export const aiTools = ["Claude", "ChatGPT", "Lovable", "Antigravity", "Cursor"];
+export const otherTools = ["Figma", "Canva", "Git", "GitLab", "Linux", "Vercel"];
 export const also = "ServiceNow · 4Biz · Oracle EBS · Zeedhi · Cloudflare · Google Analytics · GTM · PageSpeed · CI/CD · Bitbucket";
 
 export const jobMeta = [
@@ -29,11 +32,13 @@ export const metricMeta = [{ p: "> ", v: 80, s: "%" }, { p: "+", v: 100, s: "%" 
 
 export interface Project { name: string; tags: string[]; url?: string; img?: string }
 export const projects: Project[] = [
-  { name: "Personal Finance Analyzer", tags: ["Next.js", "TypeScript"], url: "https://personal-finance-analyzer-tan.vercel.app/", img: "/img/personaol-finance.png" },
-  { name: "ERP Ticket Analytics", tags: ["Python", "Streamlit", "Pandas", "Plotly"], url: links.erp },
+  { name: "Personal Finance Analyzer", tags: ["Next.js", "TypeScript"], url: "https://personal-finance-analyzer-tan.vercel.app/", img: "/img/personal-finance.png" },
+  { name: "ERP Ticket Analytics", tags: ["Python", "Streamlit", "Pandas", "Plotly"], url: links.erp, img: "/img/erptickets.jpeg" },
   // { name: "Blindage Digital", tags: ["Vercel", "E-mail", "SEO"] },
   { name: "Espetos Grill", tags: ["SEO", "Performance"], url: "https://www.espetosgrill.com.br", img: "/img/espetos.png" },
   { name: "El Miguelito", tags: ["UX", "Front-end"], url: "https://www.elmiguelito.com.br/", img: "/img/miguelito.png" },
+  { name: "Doomsday, Guia de Fã", tags: ["JavaScript", "Canvas 2D", "Front-end"], url: "https://gabsbueno.github.io/doomsday-guia/", img: "/img/doomsday.jpeg" },
+  { name: "Abissal", tags: ["Python", "NumPy", "IA"], url: "https://github.com/Gabsbueno/abissal", img: "/img/abissal.png" },
 ];
 
 const pt = {
@@ -54,9 +59,10 @@ const pt = {
     ["Estagiário de T.I. · Front-End", "Apoio em projetos com React, JavaScript, HTML e CSS, corrigindo bugs e otimizando layouts."],
   ],
   metrics: ["menos chamados sem retorno com o ERP Ticket Analytics", "de tráfego orgânico com SEO técnico", "anos de experiência, de front-end a ERP"],
+  toolsT: "IA e ferramentas",
   techT: "Tecnologias", techHint: "Role a página, arraste ou clique nas tecnologias.",
   projT: "Projetos", open: "Abrir projeto ↗", soon: "Link em breve", local: "Código no GitHub ↗",
-  projects: ["Dashboard de finanças pessoais: analisa gastos, calcula um score financeiro e simula o patrimônio a longo prazo.", "Dashboard que lê o Excel dos chamados ERP e mostra quem chamar, quem já foi chamado, há quanto tempo e se teve retorno. Reduziu em mais de 80% os chamados sem retorno. Roda local, por isso não está online.", "Site para consultoria de tecnologia e segurança do trabalho, com formulário de contato e envio de e-mail.", "Website otimizado para SEO e performance.", "Site institucional com foco em UX e clareza."],
+  projects: ["Dashboard de finanças pessoais: analisa gastos, calcula um score financeiro e simula o patrimônio a longo prazo.", "Dashboard que lê o Excel dos chamados ERP e mostra quem chamar, quem já foi chamado, há quanto tempo e se teve retorno. Reduziu em mais de 80% os chamados sem retorno. Roda local, por isso não está online.", "Site para consultoria de tecnologia e segurança do trabalho, com formulário de contato e envio de e-mail.", "Website otimizado para SEO e performance.", "Site institucional com foco em UX e clareza.", "Guia de fã interativo de Vingadores: Doomsday, com contagem regressiva, elenco, ordem para assistir e efeitos visuais em Canvas 2D feitos do zero.", "Criaturas que aprendem a caçar sozinhas por evolução: rede neural e algoritmo genético escritos do zero em Python + NumPy."],
   eduT: "Formação e idiomas",
   edu: ["Análise e Desenvolvimento de Sistemas · Senac · 12/2024", "Alura: HTML/CSS, JavaScript e React", "Oracle: SCM e EPM"],
   langs: [["Português", "Nativo", 100], ["Espanhol", "Avançado", 85], ["Inglês", "Intermediário", 55]] as [string, string, number][],
@@ -82,9 +88,10 @@ const en: Copy = {
     ["IT Intern · Front-End", "Supported projects with React, JavaScript, HTML and CSS, fixing bugs and polishing layouts."],
   ],
   metrics: ["fewer tickets without a reply with ERP Ticket Analytics", "organic traffic from technical SEO", "years of experience, from front-end to ERP"],
+  toolsT: "AI & tools",
   techT: "Tech stack", techHint: "Scroll, drag or click the technologies.",
   projT: "Projects", open: "Open project ↗", soon: "Link coming soon", local: "Code on GitHub ↗",
-  projects: ["Personal finance dashboard: analyzes spending, computes a financial score and simulates long-term wealth growth.", "Dashboard that reads the ERP ticket Excel export and shows who to call, who was already called, how long ago and whether they replied. Cut tickets without a reply by more than 80%. Runs locally, so it isn't online.", "Website for a technology and workplace safety consultancy, with contact form and email delivery.", "Website optimized for SEO and performance.", "Institutional website focused on UX and clarity."],
+  projects: ["Personal finance dashboard: analyzes spending, computes a financial score and simulates long-term wealth growth.", "Dashboard that reads the ERP ticket Excel export and shows who to call, who was already called, how long ago and whether they replied. Cut tickets without a reply by more than 80%. Runs locally, so it isn't online.", "Website for a technology and workplace safety consultancy, with contact form and email delivery.", "Website optimized for SEO and performance.", "Institutional website focused on UX and clarity.", "Interactive fan guide for Avengers: Doomsday with countdown, cast, watch order and Canvas 2D visual effects built from scratch.", "Creatures that learn to hunt on their own through evolution: neural network and genetic algorithm written from scratch in Python + NumPy."],
   eduT: "Education & languages",
   edu: ["Systems Analysis and Development · Senac · 12/2024", "Alura: HTML/CSS, JavaScript and React", "Oracle: SCM and EPM"],
   langs: [["Portuguese", "Native", 100], ["Spanish", "Advanced", 85], ["English", "Intermediate", 55]],
@@ -109,9 +116,10 @@ const es: Copy = {
     ["Pasante de T.I. · Front-End", "Apoyo en proyectos con React, JavaScript, HTML y CSS, corrigiendo bugs y optimizando layouts."],
   ],
   metrics: ["menos tickets sin respuesta con ERP Ticket Analytics", "de tráfico orgánico con SEO técnico", "años de experiencia, del front-end al ERP"],
+  toolsT: "IA y herramientas",
   techT: "Tecnologías", techHint: "Baja, arrastra o haz clic en las tecnologías.",
   projT: "Proyectos", open: "Abrir proyecto ↗", soon: "Enlace pronto", local: "Código en GitHub ↗",
-  projects: ["Dashboard de finanzas personales: analiza gastos, calcula un score financiero y simula el patrimonio a largo plazo.", "Dashboard que lee el Excel de tickets ERP y muestra a quién llamar, a quién ya se llamó, hace cuánto y si hubo respuesta. Redujo más de un 80% los tickets sin respuesta. Corre local, por eso no está en línea.", "Sitio para consultoría de tecnología y seguridad laboral, con formulario de contacto y envío de e-mail.", "Sitio web optimizado para SEO y rendimiento.", "Sitio institucional enfocado en UX y claridad."],
+  projects: ["Dashboard de finanzas personales: analiza gastos, calcula un score financiero y simula el patrimonio a largo plazo.", "Dashboard que lee el Excel de tickets ERP y muestra a quién llamar, a quién ya se llamó, hace cuánto y si hubo respuesta. Redujo más de un 80% los tickets sin respuesta. Corre local, por eso no está en línea.", "Sitio para consultoría de tecnología y seguridad laboral, con formulario de contacto y envío de e-mail.", "Sitio web optimizado para SEO y rendimiento.", "Sitio institucional enfocado en UX y claridad.", "Guía de fans interactiva de Avengers: Doomsday, con cuenta regresiva, elenco, orden para ver y efectos visuales en Canvas 2D hechos desde cero.", "Criaturas que aprenden a cazar solas por evolución: red neuronal y algoritmo genético escritos desde cero en Python + NumPy."],
   eduT: "Formación e idiomas",
   edu: ["Análisis y Desarrollo de Sistemas · Senac · 12/2024", "Alura: HTML/CSS, JavaScript y React", "Oracle: SCM y EPM"],
   langs: [["Portugués", "Nativo", 100], ["Español", "Avanzado", 85], ["Inglés", "Intermedio", 55]],

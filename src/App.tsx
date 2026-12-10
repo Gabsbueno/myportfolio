@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { also, dict, jobMeta, links, metricMeta, projects, techs, type Lang, type Project } from "./data";
+import { aiTools, di, also, dict, jobMeta, links, metricMeta, otherTools, projects, techs, type Lang, type Project } from "./data";
 import { useCountUp, useInView, useScrollProgress, useTyped } from "./hooks";
 
 const LANGS: Lang[] = ["pt", "en", "es"];
@@ -35,77 +35,31 @@ function Counter({ p, v, s, label }: { p: string; v: number; s: string; label: s
   );
 }
 
-function Orbit({ title, hint }: { title: string; hint: string }) {
-  const ref = useRef<HTMLElement>(null);
-  const [scrollRot, setScrollRot] = useState(0);
-  const [offset, setOffset] = useState(0);
-  const drag = useRef<{ x: number; o: number; moved: boolean } | null>(null);
-  const raf = useRef(0);
-  const n = techs.length, step = 360 / n;
-  useEffect(() => {
-    let queued = false;
-    const f = () => {
-      queued = false;
-      const el = ref.current; if (!el) return;
-      const r = el.getBoundingClientRect(), vh = window.innerHeight;
-      setScrollRot(-Math.min(Math.max((vh - r.top) / (vh + r.height), 0), 1) * 540);
-    };
-    const on = () => { if (!queued) { queued = true; requestAnimationFrame(f); } };
-    f();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf.current); };
-  }, []);
-  const rot = scrollRot + offset;
-  const active = ((Math.round(-rot / step) % n) + n) % n;
-  const cur = techs[active];
-  const focusOn = (i: number) => {
-    const from = offset, delta = ((((-i * step - scrollRot) - from) % 360) + 540) % 360 - 180, t0 = performance.now();
-    const go = (t: number) => {
-      const k = Math.min((t - t0) / 450, 1);
-      setOffset(from + delta * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) raf.current = requestAnimationFrame(go);
-    };
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(go);
-  };
-  const down = (e: PointerEvent<HTMLDivElement>) => { cancelAnimationFrame(raf.current); drag.current = { x: e.clientX, o: offset, moved: false }; };
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current; if (!d) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 6) { d.moved = true; e.currentTarget.setPointerCapture(e.pointerId); }
-    if (d.moved) setOffset(d.o + dx * 0.6);
-  };
-  const up = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current; drag.current = null;
-    if (d && !d.moved) { const i = (e.target as HTMLElement).closest<HTMLElement>("[data-i]")?.dataset.i; if (i) focusOn(Number(i)); }
-  };
+const GROUPS: Record<string, number> = { HTML: 1, CSS: 1, JavaScript: 1, TypeScript: 1, React: 1, "Next.js": 1, Vue: 1, Angular: 1, WordPress: 1, PHP: 2, Python: 2, SQL: 2, "Oracle ERP": 3, Git: 4, GitLab: 4, Linux: 4, Figma: 4, IA: 4 };
+const TABS: Record<Lang, string[]> = { pt: ["Tudo", "Front-end", "Back e dados", "ERP", "Ferramentas"], en: ["All", "Front-end", "Back-end & data", "ERP", "Tools"], es: ["Todo", "Front-end", "Back y datos", "ERP", "Herramientas"] };
+const RESUME: Record<Lang, string> = { pt: "Baixar currículo", en: "Download résumé", es: "Descargar currículum" };
+const CV: Record<Lang, string> = { pt: "/Curriculo_Gabriel_Bueno.pdf", en: "/Resume_Gabriel_Bueno_EN.pdf", es: "/CV_Gabriel_Bueno_ES.pdf" };
+
+function StackBoard({ title, lang }: { title: string; lang: Lang }) {
+  const [tab, setTab] = useState(0);
+  const [ref, seen] = useInView<HTMLElement>();
   return (
-    <section id="tech" ref={ref} className="orbit">
-      <div className="orbit-stick">
-        <h2 className="sec-title">{title}</h2>
-        <div className="ring-wrap" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }}>
-          <div className="ring" style={{ transform: `rotate(${rot}deg)` }}>
-            {techs.map((t, i) => {
-              const a = i * step;
-              return (
-                <div key={t.name} data-i={i} className={`tech ${i === active ? "on" : ""}`}
-                  style={{ transform: `rotate(${a}deg) translateY(calc(var(--R) * -1)) rotate(${-a - rot}deg)` }}>
-                  <Icon t={t} />
-                </div>
-              );
-            })}
-          </div>
-          <div className="center" key={cur.name}>
-            <div className="big"><Icon t={cur} /></div>
-            <strong>{cur.name}</strong>
-          </div>
-        </div>
-        <p className="hint">{hint}</p>
-        <p className="also">{also}</p>
-      </div>
+    <section id="tech" ref={ref} className={`stack ${seen ? "in" : ""}`}>
+      <h2 className="sec-title">{title}</h2>
+      <div className="tabs" role="tablist">{TABS[lang].map((t, i) => <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)}>{t}</button>)}</div>
+      <ul className="chipboard">{techs.map((t, i) => <li key={t.name} className={tab === 0 || GROUPS[t.name] === tab ? "" : "off"} style={{ ["--i" as string]: i }}><Icon t={t} /><b>{t.name}</b></li>)}</ul>
     </section>
   );
+}
+
+function CopyEmail({ lang }: { lang: Lang }) {
+  const [ok, setOk] = useState(false);
+  const L = { pt: ["Copiar e-mail", "Copiado!"], en: ["Copy email", "Copied!"], es: ["Copiar e-mail", "¡Copiado!"] }[lang];
+  const go = async () => {
+    try { await navigator.clipboard.writeText("gabsbueno555@gmail.com"); setOk(true); setTimeout(() => setOk(false), 1800); }
+    catch { window.location.href = links.email; }
+  };
+  return <button className="btn" onClick={go}>{ok ? L[1] : L[0]}</button>;
 }
 
 function Icon({ t }: { t: { name: string; icon?: string } }) {
@@ -135,7 +89,7 @@ function Card({ p, desc, labels }: { p: Project; desc: string; labels: { open: s
       <h3>{p.name}</h3>
       <p>{desc}</p>
       <ul className="tags">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-      <small>{p.url ? (p.url === links.erp ? labels.local : labels.open) : labels.soon}</small>
+      <small>{p.url ? (p.url.includes("github.com") ? labels.local : labels.open) : labels.soon}</small>
     </Tag>
   );
 }
@@ -148,6 +102,11 @@ function Bar({ name, level, v }: { name: string; level: string; v: number }) {
       <i><u style={{ width: seen ? `${v}%` : "0%" }} /></i>
     </div>
   );
+}
+
+function Strip({ items, alt }: { items: string[]; alt?: boolean }) {
+  const row = Array(4).fill(items).flat() as string[];
+  return <div className={`marq ${alt ? "alt" : ""}`} aria-hidden><div className="marq-track">{row.map((t, i) => <span key={i}>{t} ✦</span>)}</div></div>;
 }
 
 export default function App() {
@@ -189,11 +148,15 @@ export default function App() {
             <div className="cta">
               <a className="btn primary" href="#projects">{c.cta[0]}</a>
               <a className="btn" href={links.linkedin} target="_blank" rel="noreferrer">{c.cta[1]}</a>
+              <a className="btn" href={CV[lang]} download>{RESUME[lang]} ↓</a>
             </div>
           </div>
-          <div className="photo">
-            {photoOk ? <img src="/img/profile.png" alt="Gabriel Bueno" onError={() => setPhotoOk(false)} /> : <span>GB</span>}
-          </div>
+          <figure className="polaroid">
+            <span className="stk s1" aria-hidden>{"</>"}</span>
+            <span className="stk s2" aria-hidden>Full Stack ✦</span>
+            <div className="pic">{photoOk ? <img src="/img/profile.png" alt="Gabriel Bueno" onError={() => setPhotoOk(false)} /> : <span>GB</span>}</div>
+            <figcaption>Gabriel Bueno</figcaption>
+          </figure>
         </section>
 
         <Section id="about" title={c.aboutT}>
@@ -215,11 +178,18 @@ export default function App() {
         </Section>
       </main>
 
-      <Orbit title={c.techT} hint={c.techHint} />
+      <StackBoard title={c.techT} lang={lang} />
+
+      <section className="tools-sec">
+        <h2 className="sec-title">{c.toolsT}</h2>
+        <Strip items={aiTools} />
+        <Strip items={otherTools} alt />
+        <p className="also">{[...aiTools, ...otherTools].join(" · ")}</p>
+      </section>
 
       <main>
         <Section id="projects" title={c.projT}>
-          <div className="cards">{projects.map((p, i) => <Card key={p.name} p={p} desc={c.projects[i]} labels={c} />)}</div>
+          <div className="cards">{projects.map((p, i) => <Card key={p.name} p={p} desc={c.projects[di[i]]} labels={c} />)}</div>
         </Section>
 
         <Section id="edu" title={c.eduT}>
@@ -233,6 +203,8 @@ export default function App() {
           <p className="lead">{c.contactLead}</p>
           <div className="cta">
             <a className="btn primary" href={links.email}>gabsbueno555@gmail.com</a>
+            <CopyEmail lang={lang} />
+            <a className="btn" href={CV[lang]} download>{RESUME[lang]} ↓</a>
             <a className="btn" href={links.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
             <a className="btn" href={links.github} target="_blank" rel="noreferrer">GitHub</a>
           </div>
